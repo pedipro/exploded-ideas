@@ -1658,7 +1658,26 @@
             ' ویدیو' + (x.median_views
               ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '') +
             (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
-        const keywords = thumbHookChips.concat(autoWatchChips)
+        // «ظرفیت بازار نیچ» (2026-12-20, Tim P1 TAM): real
+        // total_views flow per style x topic group x30d from
+        // snapshots (>=2 measured channels, span labeled);
+        // concentrated = one channel carries >=60% of the flow.
+        const nicheTamChips = (((raw.NICHE_TAM &&
+          raw.NICHE_TAM.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_measured >= 2 && x.tam_30d_views > 0)
+          .slice(0, 6)
+          .map((x) => '💰 ظرفیت بازار نیچ: ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) + ' — ~' +
+            fmtCompact(x.tam_30d_views) + ' بازدید/ماه (از ' +
+            fa(x.n_measured) + ' کانال سنجیده در ' +
+            fa(x.span_days || 0, 1) + ' روز)' +
+            (x.concentrated
+              ? ' • ⚠️ ' + fa(x.top_share_pct || 0, 0) +
+                '٪ روی ' + esc(x.top_channel || '') : '') +
+            (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
+        const keywords = nicheTamChips.concat(thumbHookChips)
+          .concat(autoWatchChips)
           .concat(nicheTrendChips)
           .concat(growthChips)
           .concat(timChips)
