@@ -1119,7 +1119,6 @@
           <button class="pill active-amber" data-tier="1" onclick="setTier(1)">🔥 درجه ۱ <span class="pill-count tabular" id="countTier1">۰</span></button>
           <button class="pill" data-tier="2" onclick="setTier(2)">⚡ درجه ۲ <span class="pill-count tabular" id="countTier2">۰</span></button>
           <button class="pill" data-tier="3" onclick="setTier(3)">💎 درجه ۳ <span class="pill-count tabular" id="countTier3">۰</span></button>
-          <button class="pill" id="nonAiToggle" onclick="toggleNonAi()">✅ فقط غیر-AI</button>
         </div>
 
         <select class="select-sort" id="sortSelect" onchange="setSort(this.value)">
@@ -1371,7 +1370,6 @@
     let state = {
       tab: 'tiers',
       tier: 1,
-      nonAiOnly: false,
       sortBy: 'vph',
       waveStatus: 'ALL',
       channelView: 'young',
@@ -1395,7 +1393,6 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const fa = (n, dec) => Number(n || 0).toLocaleString('fa-IR', {
         minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
-      const aiStatus = (v) => v === true ? 'ai' : (v === false ? 'non_ai' : 'unknown');
       const fmtDur = (sec) => {
         sec = Math.round(Number(sec) || 0);
         const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -1470,7 +1467,6 @@
               vs: Math.round((Number(v.views_subs) || 0) * 10) / 10,
               duration: fmtDur(v.duration_sec),
               age: fmtAge(v.video_age_days),
-              ai_status: aiStatus(v.ai),
               thumb: thumbUrl(v), url: videoUrl(v)
             });
           });
@@ -1501,7 +1497,6 @@
               title_fa: esc(v.title_fa || ''),
               views: Number(v.views) || 0,
               vs: Math.round((Number(v.views_subs) || 0) * 10) / 10,
-              ai_status: aiStatus(v.ai),
               thumb: thumbUrl(v), url: videoUrl(v)
             }))
           }));
@@ -1521,16 +1516,10 @@
           .sort((a, b) => (Number(b.bp_score) || 0) - (Number(a.bp_score) || 0))
           .map((c) => {
             const ix = channelIndex[c.cid] || {};
-            // AI label on channel cards (audit 2026-12-15: cards
-            // carried ai in data but rendered no badge; unknown
-            // stays «❔ نامشخص», never defaulted to non-AI).
-            const chAi = c.ai != null ? c.ai : ix.ai;
-            const aiLabel = chAi === true ? '🤖 AI'
-              : (chAi === false ? 'غیر-AI' : '❔ نامشخص');
             return {
               name: esc(c.name),
               avatar: esc(c.avatar || ''),
-              niche: esc([c.cat, c.style, aiLabel]
+              niche: esc([c.cat, c.style]
                 .filter(Boolean).join(' • ')),
               age: fa(Math.round(Number(c.creation_age_days != null
                 ? c.creation_age_days : c.age) || 0)) + ' روز',
@@ -1556,12 +1545,7 @@
           .map((g) => ({
             id: g.video_id,
             title: esc(g.title), title_fa: esc(g.title_fa || ''),
-            // AI tri-state label (audit 2026-12-15: giants had no
-            // ai field/label at all; unknown = «❔ نامشخص»).
-            channel: esc(g.channel) + ' • ' +
-              (g.ai === true ? '🤖 AI'
-                : (g.ai === false ? 'غیر-AI' : '❔ نامشخص')),
-            ai_status: aiStatus(g.ai),
+            channel: esc(g.channel),
             views: Number(g.views) || 0,
             vph: Math.round(Number(g.vph) || 0),
             mult: g.outlier_mult == null ? null
@@ -1586,8 +1570,7 @@
           .map((x) => '🧩 الگوی عنوان: ' + esc(x.label_fa) + ' — ' +
             fa(x.channel_count) + ' کانال • ' + fa(x.video_count) +
             ' ویدیو' + (x.median_views
-              ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '') +
-            (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
+              ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '')));
         // Tim golden-5 chips (2026-12-15): the locked design has
         // no niches tab, so the Tim layer surfaces in Tools beside
         // title patterns — tim10 shown, below-7.0 flagged «زیر
@@ -1603,16 +1586,14 @@
             (g.below_tim_threshold ? ' • ⚠️ زیر آستانه‌ی تیم' : '')));
         // «روند رشد کانال‌ها» (2026-12-16): real channel-snapshot
         // growth arrows; actual span labeled (data since 11 Dec,
-        // windows shorter than 7d say so). AI tri-state shown.
+        // windows shorter than 7d say so).
         const growthChips = (((raw.CHANNEL_GROWTH &&
           raw.CHANNEL_GROWTH.rising) || [])
           .slice(0, 8)
           .map((g) => (g.arrow || '📈') + ' رشد کانال: ' +
             esc(g.channel) + ' +' + fa(g.pct || 0, 1) + '٪ (' +
             fa(g.delta || 0) + ' ساب در ' + fa(g.span_days || 0, 1) +
-            ' روز • روزی ' + fa(g.per_day || 0) + ')' +
-            (g.ai === true ? ' • 🤖 AI'
-              : (g.ai === false ? '' : ' • ❔ نامشخص'))));
+            ' روز • روزی ' + fa(g.per_day || 0) + ')'));
         // «روند نیچ‌ها» (2026-12-17): median per-day subs growth
         // per style x topic niche group from real snapshots;
         // groups need >=2 measured channels, span labeled.
@@ -1624,20 +1605,17 @@
             ' +' + fa(g.median_pct_per_day || 0, 2) +
             '٪/روز (میانه‌ی ' + fa(g.n_measured || 0) + ' از ' +
             fa(g.n_channels || 0) + ' کانال در ' +
-            fa(g.span_days || 0, 1) + ' روز)' +
-            (g.ai_count ? ' • ' + fa(g.ai_count) + ' AI' : '')));
+            fa(g.span_days || 0, 1) + ' روز)'));
         // «گسترش خودکار واچ‌لیست» (2026-12-18): repeat-breakout
         // faceless channels auto-promoted into the radar watchlist;
-        // AI tri-state shown, waiting count never hidden.
+        // Waiting count never hidden.
         const autoWatchChips = (((raw.AUTO_WATCHLIST &&
           raw.AUTO_WATCHLIST.promoted) || [])
           .slice(0, 6)
           .map((g) => '🎯 واچ‌لیست خودکار: ' + esc(g.channel) +
             ' — ' + esc(g.rep_label_fa || '') + ' • ' +
             fa(g.subs || 0) + ' ساب • سن کانال ' +
-            fa(g.age_days || 0) + ' روز' +
-            (g.ai === true ? ' • 🤖 AI'
-              : (g.ai === false ? '' : ' • ❔ نامشخص'))));
+            fa(g.age_days || 0) + ' روز'));
         if (raw.AUTO_WATCHLIST && raw.AUTO_WATCHLIST.promoted_count) {
           autoWatchChips.unshift('🎯 واچ‌لیست خودکار: ' +
             fa(raw.AUTO_WATCHLIST.promoted_count) +
@@ -1656,8 +1634,7 @@
           .map((x) => '🖼️ قلاب تامبنیل: ' + esc(x.label_fa) + ' — ' +
             fa(x.channel_count) + ' کانال • ' + fa(x.video_count) +
             ' ویدیو' + (x.median_views
-              ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '') +
-            (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
+              ? ' • میانه ' + fmtCompact(x.median_views) + ' بازدید' : '')));
         // «ظرفیت بازار نیچ» (2026-12-20, Tim P1 TAM): real
         // total_views flow per style x topic group x30d from
         // snapshots (>=2 measured channels, span labeled);
@@ -1674,8 +1651,7 @@
             fa(x.span_days || 0, 1) + ' روز)' +
             (x.concentrated
               ? ' • ⚠️ ' + fa(x.top_share_pct || 0, 0) +
-                '٪ روی ' + esc(x.top_channel || '') : '') +
-            (x.ai_count ? ' • ' + fa(x.ai_count) + ' AI' : '')));
+                '٪ روی ' + esc(x.top_channel || '') : '')));
         const keywords = nicheTamChips.concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
@@ -1710,7 +1686,6 @@
             duration: t.duration || (raw.DURATIONS && raw.DURATIONS[id]
               ? fmtDur(raw.DURATIONS[id]) : '—'),
             age: base.age || '',
-            ai_status: t.ai_status || aiStatus(iv.ai),
             thumb: esc(base.thumbnail ||
               ('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg')),
             url: esc(base.url || ('https://www.youtube.com/watch?v=' + id))
@@ -1841,12 +1816,6 @@
       return String(n);
     }
 
-    function aiBadgeHtml(status) {
-      if (status === 'non_ai') return '<span class="tag tag-non-ai">غیر-AI</span>';
-      if (status === 'ai') return '<span class="tag tag-ai">AI</span>';
-      return '<span class="tag tag-unknown">❓ نامشخص</span>';
-    }
-
     function waveStatusHtml(st) {
       if (st === 'EARLY') return '<span class="wave-status status-early">🔥 زودهنگام — الان بساز</span>';
       if (st === 'ACTIVE') return '<span class="wave-status status-active">⚡ فعال — در حال رشد</span>';
@@ -1874,7 +1843,6 @@
             <div class="channel-row">
               <div class="channel-name-wrap">
                 <span class="channel-name">${v.channel}</span>
-                ${aiBadgeHtml(v.ai_status)}
               </div>
               <span class="tabular" style="white-space:nowrap;">${v.age}</span>
             </div>
@@ -1898,7 +1866,6 @@
     function renderTiers() {
       const q = state.search.trim().toLowerCase();
       const base = appData.videos.filter(v => {
-        if (state.nonAiOnly && v.ai_status !== 'non_ai') return false;
         if (q && !(v.title.toLowerCase().includes(q) || (v.title_fa || '').includes(q) || v.channel.toLowerCase().includes(q))) return false;
         return true;
       });
@@ -1953,8 +1920,7 @@
                   <div class="timeline-meta-top">
                     <span class="role-badge ${v.role === 'originator' ? 'role-origin' : 'role-follow'}">${v.lag}</span>
                     <strong style="color:#E5E7EB;">${v.channel}</strong>
-                    ${aiBadgeHtml(v.ai_status)}
-                  </div>
+                      </div>
                   ${v.title_fa
                     ? `<div class="timeline-title" dir="rtl" style="text-align:right; font-family:'Vazirmatn',sans-serif;">${v.title_fa}</div>
                   <div dir="ltr" style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;">${v.title}</div>`
@@ -2118,12 +2084,6 @@
         btn.classList.remove('active-amber', 'active');
         if (Number(btn.dataset.tier) === t) btn.classList.add('active-amber');
       });
-      renderTiers();
-    }
-
-    function toggleNonAi() {
-      state.nonAiOnly = !state.nonAiOnly;
-      document.getElementById('nonAiToggle').classList.toggle('active-emerald', state.nonAiOnly);
       renderTiers();
     }
 
