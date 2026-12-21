@@ -1652,7 +1652,21 @@
             (x.concentrated
               ? ' • ⚠️ ' + fa(x.top_share_pct || 0, 0) +
                 '٪ روی ' + esc(x.top_channel || '') : '')));
-        const keywords = nicheTamChips.concat(thumbHookChips)
+        // «ماتریس خم‌کردن نیچ» (2026-12-21, Tim P1 bend matrix):
+        // empty style x topic cells where both sides are proven
+        // (>=3 verified channels each); hypothesis, not proof.
+        const bendChips = (((raw.BEND_MATRIX &&
+          raw.BEND_MATRIX.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.style_channels >= 3 && x.topic_channels >= 3)
+          .slice(0, 5)
+          .map((x) => '🧬 خم‌کردن نیچ (فرضیه): ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) + ' — خانه‌ی خالی؛ سبک با ' +
+            fa(x.style_channels) + ' و موضوع با ' +
+            fa(x.topic_channels) +
+            ' کانال تأییدشده جدا ثابت شده‌اند'));
+        const keywords = bendChips.concat(nicheTamChips)
+          .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
           .concat(growthChips)
