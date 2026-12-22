@@ -1665,7 +1665,30 @@
             fa(x.style_channels) + ' و موضوع با ' +
             fa(x.topic_channels) +
             ' کانال تأییدشده جدا ثابت شده‌اند'));
-        const keywords = bendChips.concat(nicheTamChips)
+        // «ممیزی ایمنی فرمت» (2026-12-22, Tim P1 9-signal
+        // April framework): safest style x topic groups by
+        // measurable risk signals; Tim inference, not policy.
+        const safetyChips = (((raw.SAFETY_AUDIT &&
+          raw.SAFETY_AUDIT.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2)
+          .slice(0, 4)
+          .map((x) => '🛡️ ایمنی فرمت: ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) + ' — ریسک ' +
+            fa(x.risk_pct || 0) + '٪ از ۹ سیگنال (' +
+            fa(x.n_channels) + ' کانال' +
+            (x.format_age_days ? ' • عمر فرمت ' +
+              fa(x.format_age_days) + ' روز' : '') + ')'));
+        const riskiest = (((raw.SAFETY_AUDIT &&
+          raw.SAFETY_AUDIT.riskiest) || []).slice(-1)[0]);
+        if (riskiest) {
+          safetyChips.push('⚠️ پرریسک‌ترین فرمت: ' +
+            esc(riskiest.style_fa) + ' × ' +
+            esc(riskiest.topic_fa) + ' — ریسک ' +
+            fa(riskiest.risk_pct || 0) + '٪ (' +
+            fa(riskiest.n_channels) + ' رقیب فعال)');
+        }
+        const keywords = safetyChips.concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
