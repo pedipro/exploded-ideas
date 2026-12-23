@@ -1688,7 +1688,21 @@
             fa(riskiest.risk_pct || 0) + '٪ (' +
             fa(riskiest.n_channels) + ' رقیب فعال)');
         }
-        const keywords = safetyChips.concat(bendChips).concat(nicheTamChips)
+        // «سقف بازدید واقع‌بینانه‌ی نیچ» (2026-12-23, Tim
+        // potential-views): best competitor proxy x 60%,
+        // labeled optimistic ceiling; median number is soberer.
+        const potentialChips = (((raw.POTENTIAL_VIEWS &&
+          raw.POTENTIAL_VIEWS.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2 && x.potential_views > 0)
+          .slice(0, 4)
+          .map((x) => '🎯 سقف بازدید نیچ: ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) + ' — تا ~' +
+            fmtCompact(x.potential_views) +
+            ' بازدید/ویدیو (بهترین رقیب ' +
+            esc(x.best_channel || '') + ' × ۶۰٪؛ میانه‌ی گروه ~' +
+            fmtCompact(x.median_potential_views || 0) + ')'));
+        const keywords = potentialChips.concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
