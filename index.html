@@ -1702,7 +1702,23 @@
             ' بازدید/ویدیو (بهترین رقیب ' +
             esc(x.best_channel || '') + ' × ۶۰٪؛ میانه‌ی گروه ~' +
             fmtCompact(x.median_potential_views || 0) + ')'));
-        const keywords = potentialChips.concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «سقف درآمد نیچ» (2026-12-24, Tim P1 RPM model):
+        // potential views x topic RPM range; RPMs are Tim's
+        // claims, labeled unverified; median number is soberer.
+        const revenueChips = (((raw.NICHE_REVENUE &&
+          raw.NICHE_REVENUE.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2 && x.median_revenue_high > 0)
+          .slice(0, 4)
+          .map((x) => '💵 سقف درآمد نیچ: ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) + ' — میانه‌ی گروه ~$' +
+            fa(x.median_revenue_low || 0) + ' تا $' +
+            fa(x.median_revenue_high || 0) +
+            '/ویدیو؛ سقف خوش‌بینانه ~$' +
+            fa(x.ceiling_revenue_high || 0) + ' (RPM ' +
+            fa(x.rpm_low || 0) + ' تا ' + fa(x.rpm_high || 0) +
+            ' دلار، ادعای تیم — راستی‌آزمایی نشده)'));
+        const keywords = revenueChips.concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
