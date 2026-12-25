@@ -1718,7 +1718,31 @@
             fa(x.ceiling_revenue_high || 0) + ' (RPM ' +
             fa(x.rpm_low || 0) + ' تا ' + fa(x.rpm_high || 0) +
             ' دلار، ادعای تیم — راستی‌آزمایی نشده)'));
-        const keywords = revenueChips.concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «خستگی فرمت» (2026-12-25, Tim P2 format fatigue):
+        // group uploads as repetition proxy vs Tim's ~50 claim
+        // (labeled unverified); freshest groups first, tiredest
+        // group flagged. Proxy = verified panel channels only.
+        const fatigueChips = (((raw.FORMAT_FATIGUE &&
+          raw.FORMAT_FATIGUE.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2 && x.total_uploads > 0)
+          .slice(0, 4)
+          .map((x) => '🔋 خستگی فرمت: ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) + ' — ' + esc(x.level_fa || '') +
+            '؛ ' + fa(x.total_uploads) + ' آپلود از ' +
+            fa(x.n_channels) + ' کانال تأییدشده (میانه ' +
+            fa(x.median_videos || 0) + ' ویدیو/کانال، ' +
+            fa(x.under_30 || 0) + ' کانال زیر سقف ۳۰)'));
+        const tiredest = (((raw.FORMAT_FATIGUE &&
+          raw.FORMAT_FATIGUE.tiredest) || []).slice(-1)[0]);
+        if (tiredest) {
+          fatigueChips.push('⚠️ خسته‌ترین فرمت: ' +
+            esc(tiredest.style_fa) + ' × ' +
+            esc(tiredest.topic_fa) + ' — ' +
+            fa(tiredest.total_uploads || 0) + ' آپلود از ' +
+            fa(tiredest.n_channels || 0) + ' کانال');
+        }
+        const keywords = fatigueChips.concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
