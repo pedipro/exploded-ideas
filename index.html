@@ -1885,6 +1885,118 @@
             '</bdi> • <bdi>' + fa(appData.meta.quota_units) +
             '</bdi> واحد';
         }
+
+        // 🏆 Daily champion + 24h display rotation (Yousef
+        // 2026-12-25): injected inside loadAppData only, locked
+        // HTML/CSS untouched, nav stays exactly 5 tabs. Champion
+        // pinned at the top of the tiers tab; a better video the
+        // same day replaces it (server-side). Chart = last up to
+        // 30 daily champions, honest 1 bar on day one.
+        const dc = raw.DAILY_CHAMPION || {};
+        const champ = dc.today;
+        const tierSection = document.getElementById('view-tiers');
+        const tierGrid = document.getElementById('videoGrid');
+        if (champ && champ.video_id && tierSection && tierGrid &&
+            Number(champ.duration_sec) > 120 &&
+            tier1Allowed(champ.title, champ.language || champ.lang) &&
+            !poolExcluded(champ.title, champ.channel)) {
+          const oldChamp = document.getElementById('dailyChampion');
+          if (oldChamp) oldChamp.remove();
+          const parts = champ.score_parts || {};
+          const partChip = (label, val, max) =>
+            '<span class="metric-pill metric-vs">' + label + ' ' +
+            fa(val, 1) + '/' + fa(max) + '</span>';
+          const hist = (dc.history || []).slice(-30);
+          const maxScore = Math.max.apply(null,
+            hist.map((h) => Number(h.score) || 0).concat([1]));
+          const bars = hist.map((h) => {
+            const pct = Math.max(6,
+              Math.round((Number(h.score) || 0) / maxScore * 100));
+            const isToday = h.video_id === champ.video_id &&
+              h.date === champ.date;
+            return '<div title="' + esc(h.date || '') + ' • ' +
+              esc(h.channel || '') + ' • ' + fa(h.score, 1) +
+              '" style="flex:1 0 14px; max-width:26px; display:flex; ' +
+              'flex-direction:column; align-items:center; ' +
+              'justify-content:flex-end; height:64px;">' +
+              '<div style="font-size:9px; color:var(--text-muted);">' +
+              fa(h.score, 0) + '</div>' +
+              '<div style="width:100%; height:' + pct + '%; ' +
+              'min-height:4px; border-radius:4px 4px 0 0; background:' +
+              (isToday ? 'var(--amber, #FBBF24)'
+                       : 'rgba(255,255,255,.28)') + ';"></div>' +
+              '<div style="font-size:8px; color:var(--text-muted); ' +
+              'white-space:nowrap;">' +
+              esc(String(h.date || '').slice(5)) + '</div></div>';
+          }).join('');
+          const rot = (raw.TIERED_VIDEOS && raw.TIERED_VIDEOS.rotation) || {};
+          const champEl = document.createElement('div');
+          champEl.id = 'dailyChampion';
+          champEl.innerHTML =
+            '<article class="video-card" style="margin-bottom:14px; ' +
+            'border:1px solid var(--amber, #FBBF24);">' +
+            '<a href="' + videoUrl(champ) + '" target="_blank" ' +
+            'rel="noopener" class="thumb-box">' +
+            '<img src="' + thumbUrl(champ) + '" alt="" loading="lazy" />' +
+            '<span class="thumb-badge badge-vph tabular">📌 قهرمان امروز • ' +
+            fa(champ.score, 1) + '/۱۰۰</span>' +
+            '<span class="thumb-badge badge-duration tabular">' +
+            fmtDur(champ.duration_sec) + '</span></a>' +
+            '<div class="card-body">' +
+            (champ.title_fa
+              ? '<a href="' + videoUrl(champ) + '" target="_blank" ' +
+                'rel="noopener" class="video-title" dir="rtl" ' +
+                'style="text-align:right; ' +
+                "font-family:'Vazirmatn',sans-serif;\">" +
+                esc(champ.title_fa) + '</a>' +
+                '<div dir="ltr" style="font-size:11px; ' +
+                'color:var(--text-muted); white-space:nowrap; ' +
+                'overflow:hidden; text-overflow:ellipsis; ' +
+                'text-align:left;">' + esc(champ.title) + '</div>'
+              : '<a href="' + videoUrl(champ) + '" target="_blank" ' +
+                'rel="noopener" class="video-title ltr-title">' +
+                esc(champ.title) + '</a>') +
+            '<div class="channel-row"><div class="channel-name-wrap">' +
+            '<span class="channel-name">🏆 ' + esc(champ.channel) +
+            '</span></div><span class="tabular" ' +
+            'style="white-space:nowrap;">' +
+            fmtAge(champ.video_age_days) + '</span></div>' +
+            '<div class="card-footer"><div class="metrics-inline tabular">' +
+            (champ.multiple != null
+              ? '<span class="metric-pill metric-vs">🔥 ' +
+                fa(champ.multiple, champ.multiple < 10 ? 1 : 0) +
+                'x میانه</span>' : '') +
+            '<span class="metric-views">' +
+            fmtCompact(Number(champ.views) || 0) + ' بازدید</span>' +
+            (champ.rep_label_fa
+              ? '<span class="metric-pill metric-vs">' +
+                esc(champ.rep_label_fa) + '</span>' : '') +
+            '</div></div>' +
+            '<div dir="rtl" style="margin-top:8px; font-size:11.5px; ' +
+            'line-height:2; color:var(--text-secondary); ' +
+            "font-family:'Vazirmatn',sans-serif;\">امتیاز شفاف: " +
+            partChip('ضریب', parts.multiple, 35) + ' ' +
+            partChip('سرعت', parts.vph, 30) + ' ' +
+            partChip('بازدید', parts.views, 20) + ' ' +
+            partChip('بازدید/ساب', parts.views_subs, 15) +
+            '<br />' + esc(dc.rule_fa || '') + '</div>' +
+            '<div dir="rtl" style="margin-top:10px; font-size:11.5px; ' +
+            'color:var(--text-secondary); ' +
+            "font-family:'Vazirmatn',sans-serif;\">" +
+            '📊 قهرمان‌های ' + fa(hist.length) +
+            ' روز اخیر (تا ۳۰ روز)</div>' +
+            '<div dir="ltr" style="display:flex; gap:3px; ' +
+            'align-items:flex-end; overflow-x:auto; padding:6px 2px 2px;">' +
+            bars + '</div>' +
+            (rot.rule_fa
+              ? '<div dir="rtl" style="margin-top:8px; font-size:11.5px; ' +
+                'line-height:1.9; color:var(--text-muted); ' +
+                "font-family:'Vazirmatn',sans-serif;\">🔄 " +
+                esc(rot.rule_fa) + '</div>'
+              : '') +
+            '</div></article>';
+          tierSection.insertBefore(champEl, tierGrid);
+        }
       } catch (e) {
         // Local file preview keeps the design's fallback data; on the
         // live site a failed load shows an honest empty state instead
