@@ -1742,7 +1742,21 @@
             fa(tiredest.total_uploads || 0) + ' آپلود از ' +
             fa(tiredest.n_channels || 0) + ' کانال');
         }
-        const keywords = fatigueChips.concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «رادار زودهنگام» (2026-12-26, Tim P2 radar rule):
+        // 10-30K views in first 24h on a <10K-sub channel =
+        // early breakout signal, before it explodes.
+        const earlyRadarChips = (((raw.EARLY_RADAR &&
+          raw.EARLY_RADAR.items) || [])
+          .filter((x) => x && x.video_id && x.views >= 10000 &&
+            x.views <= 30000 && x.subs > 0 && x.subs < 10000)
+          .slice(0, 4)
+          .map((x) => '📡 رادار زودهنگام: ' + esc(x.channel || '') +
+            ' — ' + fmtCompact(x.views) + ' بازدید در ' +
+            fa(x.video_age_hours || 0, 1) + ' ساعت اول روی ' +
+            fmtCompact(x.subs) + ' ساب (نسبت ' +
+            fa(x.views_subs || 0, 1) + '×) • ' +
+            esc(x.title_fa || x.title || '')));
+        const keywords = earlyRadarChips.concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
