@@ -1756,7 +1756,26 @@
             fmtCompact(x.subs) + ' ساب (نسبت ' +
             fa(x.views_subs || 0, 1) + '×) • ' +
             esc(x.title_fa || x.title || '')));
-        const keywords = earlyRadarChips.concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «آزمون WHY تیم» (2026-12-27, Tim P2 WHY exercise):
+        // golden-5 groups only, saturated (>5 active) excluded
+        // at the data layer; questions are Tim's template,
+        // numbers are real panel data, no answer invented.
+        const whyChips = (((raw.WHY_WORKSHEET &&
+          raw.WHY_WORKSHEET.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.active_competitors <= 5 &&
+            (x.questions_fa || []).length === 3)
+          .slice(0, 5)
+          .map((x) => '❓ آزمون WHY تیم: ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) +
+            ' — چرا کلیک؟ چرا ماندن تا آخر؟ چرا تو، نه ' +
+            fa(x.active_competitors || 0) + ' رقیب فعال؟' +
+            ' (نماینده: ' + esc(x.representative || '') +
+            ' • نمره ورود ' + fa(x.entry_score || 0, 1) +
+            ' • نمره تیم ' + fa(x.tim10 || 0, 1) +
+            (x.below_tim_threshold
+              ? ' • ⚠️ زیر آستانه‌ی تیم' : '') + ')'));
+        const keywords = whyChips.concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
