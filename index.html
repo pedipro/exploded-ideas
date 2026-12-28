@@ -1775,7 +1775,26 @@
             ' • نمره تیم ' + fa(x.tim10 || 0, 1) +
             (x.below_tim_threshold
               ? ' • ⚠️ زیر آستانه‌ی تیم' : '') + ')'));
-        const keywords = whyChips.concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «فاصله تا اشباع تیم» (2026-12-28, Tim P0 competitor
+        // count): headroom to the >5-active ceiling; golden
+        // groups first, saturated groups flagged red, never
+        // silent. Counts = verified panel channels only.
+        const headroomChips = (((raw.COMPETITOR_HEADROOM &&
+          raw.COMPETITOR_HEADROOM.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2 &&
+            (!x.golden || x.active_competitors <= 5))
+          .slice(0, 7)
+          .map((x) => (x.active_competitors > 5
+              ? '🔴 اشباع تیم: ' : '🧭 فاصله تا اشباع: ') +
+            esc(x.style_fa) + ' × ' + esc(x.topic_fa) + ' — ' +
+            fa(x.active_competitors || 0) + ' رقیب فعال، ' +
+            (x.active_competitors > 5
+              ? 'بالای سقف ۵ تیم و از طلایی ردشده'
+              : fa(x.headroom || 0) + ' جا تا سقف تیم') +
+            ' • ' + esc(x.level_fa || '') +
+            ' (نماینده: ' + esc(x.representative || '') + ')'));
+        const keywords = headroomChips.concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
