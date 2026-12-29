@@ -1794,7 +1794,24 @@
               : fa(x.headroom || 0) + ' جا تا سقف تیم') +
             ' • ' + esc(x.level_fa || '') +
             ' (نماینده: ' + esc(x.representative || '') + ')'));
-        const keywords = headroomChips.concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «سرعت ورود رقیب تازه» (2026-12-29, Tim P0 competitor
+        // velocity): entrants by real creation age + saturation
+        // ETA; unknown ETA shown as «نامشخص», never faked.
+        const entrantChips = (((raw.ENTRANT_VELOCITY &&
+          raw.ENTRANT_VELOCITY.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2 &&
+            (!x.golden || x.active_competitors <= 5))
+          .slice(0, 7)
+          .map((x) => (x.active_competitors > 5
+              ? '🔴 اشباع تیم: ' : '🚪 سرعت ورود رقیب: ') +
+            esc(x.style_fa) + ' × ' + esc(x.topic_fa) + ' — ' +
+            fa(x.entrants_90d || 0) + ' ورود تازه در ۹۰ روز (' +
+            fa(x.rate_per_month || 0, 2) + ' در ماه)، ' +
+            fa(x.active_competitors || 0) + ' رقیب فعال • ' +
+            esc(x.eta_fa || '') +
+            ' (نماینده: ' + esc(x.representative || '') + ')'));
+        const keywords = entrantChips.concat(headroomChips).concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
