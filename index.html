@@ -1811,7 +1811,24 @@
             fa(x.active_competitors || 0) + ' رقیب فعال • ' +
             esc(x.eta_fa || '') +
             ' (نماینده: ' + esc(x.representative || '') + ')'));
-        const keywords = entrantChips.concat(headroomChips).concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «پنجره‌ی ورود نیچ» (2026-12-30): one decision verdict
+        // per entry group (headroom + entrant ETA + safety/
+        // fatigue); unknown ETA stays «نامشخص», never faked.
+        const windowChips = (((raw.ENTRY_WINDOW &&
+          raw.ENTRY_WINDOW.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2 && x.verdict_fa &&
+            (!x.golden || x.active_competitors <= 5))
+          .slice(0, 7)
+          .map((x) => '🪟 پنجره‌ی ورود: ' + esc(x.style_fa) +
+            ' × ' + esc(x.topic_fa) + ' — ' +
+            esc(x.verdict_fa) + ' • ' + esc(x.reason_fa || '') +
+            (x.safety_risk_pct != null
+              ? ' • ریسک ایمنی ' + fa(x.safety_risk_pct) + '٪' : '') +
+            (x.fatigue_uploads != null
+              ? ' • ' + fa(x.fatigue_uploads) + ' آپلود گروه' : '') +
+            ' (نماینده: ' + esc(x.representative || '') + ')'));
+        const keywords = windowChips.concat(entrantChips).concat(headroomChips).concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
