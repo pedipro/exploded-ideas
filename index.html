@@ -1828,7 +1828,28 @@
             (x.fatigue_uploads != null
               ? ' • ' + fa(x.fatigue_uploads) + ' آپلود گروه' : '') +
             ' (نماینده: ' + esc(x.representative || '') + ')'));
-        const keywords = windowChips.concat(entrantChips).concat(headroomChips).concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «رتبه‌ی نهایی ورود» (2026-12-31): one ranked decision
+        // order over entry-window groups; coverage shown, late
+        // groups last, hypothesis not success probability.
+        const finalRankChips = (((raw.FINAL_ENTRY_RANK &&
+          raw.FINAL_ENTRY_RANK.items) || [])
+          .filter((x) => x && x.style_fa && x.topic_fa &&
+            x.n_channels >= 2 && x.rank_score != null &&
+            (!x.golden || x.verdict !== 'late'))
+          .slice(0, 7)
+          .map((x) => '🏁 رتبه‌ی نهایی ورود ' + fa(x.rank) +
+            ': ' + esc(x.style_fa) + ' × ' + esc(x.topic_fa) +
+            ' — امتیاز ' + fa(x.rank_score, 1) + ' از ۱۰۰ (' +
+            esc(x.verdict_fa || '') + '، پوشش ' +
+            fa(x.components_present) + ' از ' +
+            fa(x.components_total) + ' جزء' +
+            (x.tim10_median != null
+              ? '، تیم ' + fa(x.tim10_median, 1) : '') +
+            (x.safety_risk_pct != null
+              ? '، ریسک ایمنی ' + fa(x.safety_risk_pct) + '٪'
+              : '') +
+            ') (نماینده: ' + esc(x.representative || '') + ')'));
+        const keywords = finalRankChips.concat(windowChips).concat(entrantChips).concat(headroomChips).concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
