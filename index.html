@@ -1867,7 +1867,25 @@
             ' (پوشش ' + fa(x.components_present) + ' از ' +
             fa(x.components_total) + ' جزء، نماینده: ' +
             esc(x.representative || '') + ')'));
-        const keywords = stabilityChips.concat(finalRankChips).concat(windowChips).concat(entrantChips).concat(headroomChips).concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
+        // «ماندگاری موج دوم» (2027-01-02): per-topic s72/s14d
+        // retention medians from real snapshots; thin topics
+        // are counted in data, never shown padded.
+        const secondWaveChips = (((raw.SECOND_WAVE &&
+          raw.SECOND_WAVE.items) || [])
+          .filter((x) => x && x.topic_fa &&
+            x.n_channels >= 2 && x.n_videos >= 8 &&
+            x.median_s72 != null)
+          .slice(0, 8)
+          .map((x) => '🌊 ماندگاری موج دوم ' + esc(x.topic_fa) +
+            ': بازدید ۷۲ ساعت ' + fa(x.median_s72, 2) +
+            '× روز اول' +
+            (x.median_s14d != null
+              ? '، ۱۴ روز ' + fa(x.median_s14d, 2) + '× ۷۲ ساعت'
+              : '') +
+            ' • ' + esc(x.label_fa || '') +
+            ' (' + fa(x.n_videos) + ' ویدیو از ' +
+            fa(x.n_channels) + ' کانال تأییدشده)'));
+        const keywords = secondWaveChips.concat(stabilityChips).concat(finalRankChips).concat(windowChips).concat(entrantChips).concat(headroomChips).concat(whyChips).concat(earlyRadarChips).concat(fatigueChips).concat(revenueChips).concat(potentialChips).concat(safetyChips).concat(bendChips).concat(nicheTamChips)
           .concat(thumbHookChips)
           .concat(autoWatchChips)
           .concat(nicheTrendChips)
